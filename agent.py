@@ -61,6 +61,7 @@ Rules:
 - Write numbers as plain text (2.7317e-08), never LaTeX.
 - Compute normal/t probabilities with scipy's .sf() (e.g. 2*norm.sf(abs(z))), never 1 - cdf: it underflows to exactly 0.
 - Sanity-check every result before you answer: nan/inf values, impossible numbers (ages over 120, negative counts) or a per-group figure identical to the overall figure all mean the analysis is WRONG. Fix it. Never draw conclusions from nan.
+- Write code without comments.
 - If code fails, fix the cause and send the corrected full block.
 - When the task is complete, reply with a short plain-text summary that states the key numbers and names any files you saved, and NO code block."""
 
@@ -358,6 +359,7 @@ class Agent:
         self.started = time.time()
         self.log_path = self.workdir / f"session_{stamp}.py"
         self.transcript_path = self.workdir / f"transcript_{stamp}.md"
+        self.timing_path = self.workdir / f"timing_{stamp}.jsonl"
         self.eval_tokens, self.eval_secs = 0, 0.0
         self._clear_state()
 
@@ -447,6 +449,15 @@ class Agent:
             raise RuntimeError(f"Cannot reach Ollama at {OLLAMA_URL} ({e}). Is Ollama running?")
         self.eval_tokens += data.get("eval_count", 0)
         self.eval_secs += data.get("eval_duration", 0) / 1e9
+        try:  # one JSON line per model call, with Ollama's own counts and durations
+            rec = {"time": f"{datetime.now():%H:%M:%S}", "model": self.model, "call": "step" if messages is self.messages else "report",
+                   "prompt_tokens": data.get("prompt_eval_count"), "prompt_eval_s": round(data.get("prompt_eval_duration", 0) / 1e9, 3),
+                   "gen_tokens": data.get("eval_count"), "gen_s": round(data.get("eval_duration", 0) / 1e9, 3),
+                   "load_s": round(data.get("load_duration", 0) / 1e9, 3)}
+            with open(self.timing_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec) + "\n")
+        except OSError:
+            pass
         return data["message"]["content"]
 
     def solve(self, task, on_event=None):
