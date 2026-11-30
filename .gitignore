@@ -11,6 +11,7 @@ bench*work/
 powerbi_output*/
 transcript_*.md
 session_*.py
+timing_*.jsonl
 report_*.md
 report_*.docx
 report_*.html

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (branch improve/analyst-speed-and-heldout)
+
+### Added
+- Timing log: every model call appends one JSON line to `<workdir>/timing_<time>.jsonl` (git-ignored) with Ollama's
+  prompt tokens, prompt-eval time, generated tokens, generation time and load time.
+
+### Changed
+- System prompt rule: generated code has no comments (to cut generated tokens). Not yet re-benchmarked.
+
+### Baseline before these changes (gemma4:e4b, 30 Nov 2026)
+- Tests: 85 ran, all pass (1 skipped). `benchmark.py` 3/3 (218 s), `bench_agent.py` 3/3 (170 s), `bench_excel.py` 4/4 (131 s), `bench_hard.py` 9/9 (834 s).
+- Tests after the changes: 85 pass (1 skipped).
+
 ## 0.1.0 - first public release (pre-release)
 
 A working prototype of a local, offline data-analyst agent built around Ollama and a Jupyter kernel.
